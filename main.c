@@ -24,17 +24,42 @@ int main() {
             break;
 
         switch (choice) {
-            case 1: showMenu(head); break;
-            case 2: searchDish(head); break;
-            case 3: addDish(&head); saveMenu(head); break;
-            case 4: deleteDish(&head); saveMenu(head); break;
-            case 5: editDish(head); saveMenu(head); break;
-            case 0: break;
+            case 1:
+                showMenu(head);
+                break;
+
+            case 2:
+                searchDish(head);
+                break;
+
+            case 3:
+                addDish(&head);
+                if (!saveMenu(head))
+                    printf("Ошибка сохранения.\n");
+                break;
+
+            case 4:
+                deleteDish(&head);
+                if (!saveMenu(head))
+                    printf("Ошибка сохранения.\n");
+                break;
+
+            case 5:
+                editDish(head);
+                if (!saveMenu(head))
+                    printf("Ошибка сохранения.\n");
+                break;
+
+            case 0:
+                printf("Выход из программы.\n");
+                break;
         }
 
     } while (choice != 0);
 
-    saveMenu(head);
+    if (!saveMenu(head))
+        printf("Ошибка сохранения.\n");
+
     freeMenu(head);
 
     return 0;

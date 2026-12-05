@@ -6,7 +6,7 @@
 #include <limits.h>
 #include "cafe.h"
 
-static int readLine(FILE* file, char* text) {
+int readLine(FILE* file, char* text) {
     int ch;
     size_t len;
 
@@ -33,7 +33,7 @@ static int readLine(FILE* file, char* text) {
     return 1;
 }
 
-static void trim(char* text) {
+void trim(char* text) {
     char* start = text;
     size_t len;
 
@@ -48,25 +48,27 @@ static void trim(char* text) {
         text[--len] = '\0';
 }
 
-static int number(char* text, int min, int max, int* value) {
+int number(char* text, int min, int max, int* value) {
     char* end;
     long n;
 
     errno = 0;
     n = strtol(text, &end, 10);
 
+    if (end == text)
+        return 0;
+
     while (isspace((unsigned char)*end))
         end++;
 
-    if (text == end || *end != '\0' || errno == ERANGE ||
-        n < min || n > max)
+    if (*end != '\0' || errno == ERANGE || n < min || n > max)
         return 0;
 
     *value = (int)n;
     return 1;
 }
 
-int readNumber(char* prompt, int min, int max, int* value) {
+int readNumber( const char* prompt, int min, int max, int* value) {
     char text[MAX];
     int result;
 
@@ -86,7 +88,7 @@ int readNumber(char* prompt, int min, int max, int* value) {
     }
 }
 
-static int readText(char* prompt, char* text) {
+int readText(const char* prompt, char* text) {
     int result;
 
     while (1) {
@@ -105,7 +107,7 @@ static int readText(char* prompt, char* text) {
     }
 }
 
-static int addToList(Node** head, Dish dish) {
+int addToList(Node** head, Dish dish) {
     Node* node = malloc(sizeof(Node));
     Node* p;
 
@@ -157,10 +159,12 @@ void searchDish(Node* head) {
     while (head != NULL) {
         if (strcmp(head->dish.category, category) == 0 &&
             head->dish.price <= price) {
+
             printf("%s | %s | %d руб.\n",
                    head->dish.name,
                    head->dish.category,
                    head->dish.price);
+
             found = 1;
         }
 
@@ -186,13 +190,20 @@ void addDish(Node** head) {
 }
 
 void deleteDish(Node** head) {
-    Node *p = *head, *prev = NULL;
+    Node *p, *prev = NULL;
     int n, i = 1;
+
+    if (*head == NULL) {
+        printf("Меню пустое.\n");
+        return;
+    }
 
     showMenu(*head);
 
     if (!readNumber("Номер блюда: ", 1, INT_MAX, &n))
         return;
+
+    p = *head;
 
     while (p != NULL && i < n) {
         prev = p;
@@ -217,6 +228,11 @@ void deleteDish(Node** head) {
 void editDish(Node* head) {
     Dish dish;
     int n, i = 1;
+
+    if (head == NULL) {
+        printf("Меню пустое.\n");
+        return;
+    }
 
     showMenu(head);
 
