@@ -1,11 +1,8 @@
-CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -pedantic
+CC = gcc
+CFLAGS = -Wall -Wextra -std=c11
 
-ifeq ($(OS),Windows_NT)
-TARGET = cafe.exe
-else
-TARGET = cafe
-endif
+all:
+	$(CC) $(CFLAGS) main.c cafe.c -o cafe
 
-$(TARGET): main.cpp cafe.cpp cafe.h
-	$(CXX) $(CXXFLAGS) main.cpp cafe.cpp -o $(TARGET)
+clean:
+	rm -f cafe
